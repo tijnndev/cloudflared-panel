@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { api, Settings } from '../api'
+import { api, type Settings } from '../api'
 import { Icon } from '../components/Icons'
 
 export default function Settings() {
