@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, ComposeService, Overview } from '../api'
+import { Icon } from '../components/Icons'
 
 type SortKey = 'project' | 'service' | 'ports' | 'composeFile'
 type SortDir = 'asc' | 'desc'
@@ -86,7 +87,11 @@ function SortHeader({
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       {label}
-      <span className="sort-indicator">{active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
+      {active && (
+        <span className="sort-indicator">
+          <Icon name={dir === 'asc' ? 'arrowUp' : 'arrowDown'} size={12} />
+        </span>
+      )}
     </th>
   )
 }
@@ -183,22 +188,37 @@ export default function AddRoute() {
   return (
     <>
       <div className="page-header">
-        <h2>Add Tunnel Route</h2>
+        <div>
+          <h2>Add route</h2>
+          <p className="page-sub">Writes an ingress rule to config.yml and optionally creates the DNS record</p>
+        </div>
       </div>
 
       {overview?.tunnel && (
         <div className="card">
-          Auto-detected tunnel: <span className="mono">{overview.tunnel}</span>
-          {' — '}
-          DNS command:{' '}
-          <span className="mono">
-            cloudflared tunnel route dns {overview.tunnel} {hostname || '<hostname>'}
-          </span>
+          <dl className="kv">
+            <dt>Tunnel</dt>
+            <dd>{overview.tunnel}</dd>
+            <dt>DNS command</dt>
+            <dd>
+              cloudflared tunnel route dns {overview.tunnel} {hostname || '<hostname>'}
+            </dd>
+          </dl>
         </div>
       )}
 
-      {error && <div className="error">{error}</div>}
-      {message && <div className="success" style={{ whiteSpace: 'pre-wrap' }}>{message}</div>}
+      {error && (
+        <div className="error">
+          <Icon name="alert" />
+          {error}
+        </div>
+      )}
+      {message && (
+        <div className="success">
+          <Icon name="check" />
+          {message}
+        </div>
+      )}
 
       <form className="card" onSubmit={onSubmit}>
         <div className="form-row">
@@ -224,10 +244,10 @@ export default function AddRoute() {
               required
             />
             {suggestedPort !== null && (
-              <p style={{ color: 'var(--muted)', fontSize: '0.8rem', marginBottom: 0 }}>
+              <p className="hint">
                 {port === suggestedPort
-                  ? `Suggested free port (not used by tunnel routes or compose services).`
-                  : `Suggested free port: ${suggestedPort}`}
+                  ? 'Free port, not used by any route or compose service'
+                  : `Suggested free port ${suggestedPort}`}
               </p>
             )}
           </div>
@@ -241,34 +261,31 @@ export default function AddRoute() {
           </div>
         </div>
 
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+        <div className="checkbox-row">
           <input
+            id="routeDns"
             type="checkbox"
             checked={routeDns}
             onChange={(e) => setRouteDns(e.target.checked)}
           />
-          Run <span className="mono">cloudflared tunnel route dns</span> automatically
-        </label>
+          <label htmlFor="routeDns">Run cloudflared tunnel route dns automatically</label>
+        </div>
 
         <button type="submit" disabled={busy}>
-          {busy ? 'Adding…' : 'Add route & update config.yml'}
+          {busy ? 'Adding' : 'Add route'}
         </button>
       </form>
 
       {compose.length > 0 && (
-        <div className="card table-wrap" style={{ padding: 0 }}>
-          <div style={{ padding: '1rem 1.25rem 0' }}>
-            <div className="stat-label" style={{ marginBottom: '0.35rem' }}>
-              Discovered compose services
-            </div>
-            <p style={{ color: 'var(--muted)', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
-              Click a row to fill the form above: <strong>local port</strong> from the Ports column,
-              and <strong>hostname</strong> as <span className="mono">{'<service>'}.msquad.cloud</span>{' '}
-              (only if hostname is empty). Ports from <span className="mono">.env</span> variables
-              (e.g. <span className="mono">${'{PORT}'}</span>, <span className="mono">${'{BACKEND_PORT}'}</span>,{' '}
-              <span className="mono">${'{FRONTEND_PORT}'}</span>) are resolved automatically.
-            </p>
+        <div className="card card-flush table-wrap">
+          <div className="card-head">
+            <h3 className="section-title">Discovered compose services</h3>
           </div>
+          <p className="card-note hint">
+            Select a row to fill the form: the port from the Ports column, and the hostname as{' '}
+            <span className="mono">{'<service>'}.msquad.cloud</span> when the hostname is empty. Ports
+            from <span className="mono">.env</span> variables are resolved automatically.
+          </p>
           <table>
             <thead>
               <tr>
@@ -288,7 +305,7 @@ export default function AddRoute() {
                   <td>{svc.project}</td>
                   <td>{svc.name}</td>
                   <td className="mono">{port || '—'}</td>
-                  <td className="mono" style={{ fontSize: '0.75rem' }}>{svc.composeFile}</td>
+                  <td className="mono cell-muted">{svc.composeFile}</td>
                 </tr>
               ))}
             </tbody>

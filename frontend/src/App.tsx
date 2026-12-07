@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
+import { Icon, IconName } from './components/Icons'
 import Dashboard from './pages/Dashboard'
 import AddRoute from './pages/AddRoute'
 import Browser from './pages/Browser'
@@ -7,35 +8,47 @@ import Settings from './pages/Settings'
 import Services from './pages/Services'
 import Login from './pages/Login'
 
+const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
+  { to: '/', label: 'Overview', icon: 'activity', end: true },
+  { to: '/services', label: 'Services', icon: 'box' },
+  { to: '/add', label: 'Add route', icon: 'plus' },
+  { to: '/browse', label: 'Home browser', icon: 'folder' },
+  { to: '/settings', label: 'Settings', icon: 'sliders' },
+]
+
 function AppShell() {
   const { logout, authRequired } = useAuth()
 
   return (
     <div className="layout">
       <aside className="sidebar">
-        <h1>Cloudflared Panel</h1>
-        <div className="subtitle">Tunnel & Docker manager</div>
+        <div className="brand">
+          <span className="brand-mark">
+            <Icon name="tunnel" size={20} />
+          </span>
+          <h1>Cloudflared Panel</h1>
+        </div>
+        <div className="subtitle">Tunnel and Docker manager</div>
         <nav>
-          <NavLink to="/" end className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Overview
-          </NavLink>
-          <NavLink to="/services" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Services
-          </NavLink>
-          <NavLink to="/add" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Add Route
-          </NavLink>
-          <NavLink to="/browse" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Home Browser
-          </NavLink>
-          <NavLink to="/settings" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            Settings
-          </NavLink>
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
         {authRequired && (
-          <button className="logout-btn secondary" onClick={logout}>
-            Sign out
-          </button>
+          <div className="sidebar-foot">
+            <button className="secondary logout-btn" onClick={logout}>
+              <Icon name="logout" />
+              Sign out
+            </button>
+          </div>
         )}
       </aside>
       <main className="main">
@@ -58,7 +71,13 @@ export default function App() {
     return (
       <div className="login-screen">
         <div className="login-card">
-          <p className="login-subtitle" style={{ margin: 0 }}>Loading…</p>
+          <div className="login-brand">
+            <span className="brand-mark">
+              <Icon name="tunnel" size={20} />
+            </span>
+            <h1>Cloudflared Panel</h1>
+          </div>
+          <p className="login-subtitle" style={{ margin: 0 }}>Loading</p>
         </div>
       </div>
     )

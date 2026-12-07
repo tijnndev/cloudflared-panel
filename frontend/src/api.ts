@@ -145,7 +145,8 @@ export const api = {
     request(`/api/routes/${encodeURIComponent(hostname)}`, { method: 'DELETE' }),
   routeDns: (hostname: string) =>
     request('/api/routes/dns', { method: 'POST', body: JSON.stringify({ hostname }) }),
-  reloadCloudflared: () => request('/api/cloudflared/reload', { method: 'POST' }),
+  reloadCloudflared: () =>
+    request<{ message: string; command?: string }>('/api/cloudflared/reload', { method: 'POST' }),
   getSettings: () => request<Settings>('/api/settings'),
   updateSettings: (body: Settings) =>
     request<Settings>('/api/settings', { method: 'PUT', body: JSON.stringify(body) }),

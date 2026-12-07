@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { useAuth } from '../auth'
+import { Icon } from '../components/Icons'
 
 export default function Login() {
   const { login } = useAuth()
@@ -27,22 +28,35 @@ export default function Login() {
   return (
     <div className="login-screen">
       <form className="login-card" onSubmit={onSubmit}>
-        <h1>Cloudflared Panel</h1>
-        <p className="login-subtitle">Enter your API key to continue</p>
-        {error && <div className="error">{error}</div>}
-        <label htmlFor="apiKey">API Key</label>
-        <input
-          id="apiKey"
-          type="password"
-          autoComplete="off"
-          placeholder="API key from server .env"
-          value={apiKey}
-          onChange={(e) => setApiKey(e.target.value)}
-          autoFocus
-        />
+        <div className="login-brand">
+          <span className="brand-mark">
+            <Icon name="tunnel" size={20} />
+          </span>
+          <h1>Cloudflared Panel</h1>
+        </div>
+        <p className="login-subtitle">Sign in to manage tunnel routes</p>
+        {error && (
+          <div className="error">
+            <Icon name="alert" />
+            {error}
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="apiKey">API key</label>
+          <input
+            id="apiKey"
+            type="password"
+            autoComplete="off"
+            placeholder="From the server .env"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            autoFocus
+          />
+        </div>
         <button type="submit" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+          {busy ? 'Signing in' : 'Sign in'}
         </button>
+        <p className="login-foot">The key is stored in this browser only</p>
       </form>
     </div>
   )

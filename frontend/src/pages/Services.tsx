@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ComposeProject } from '../api'
+import { Icon } from '../components/Icons'
 
 type SortKey = 'project' | 'composeFile' | 'ports' | 'routes' | 'status'
 type SortDir = 'asc' | 'desc'
@@ -21,8 +22,8 @@ function statusRank(project: ComposeProject) {
 
 function statusLabel(project: ComposeProject) {
   if (project.containerCount === 0) return 'Not deployed'
-  if (project.running) return `Running (${project.runningCount}/${project.containerCount})`
-  return `Stopped (${project.runningCount}/${project.containerCount})`
+  if (project.running) return `Running ${project.runningCount}/${project.containerCount}`
+  return `Stopped ${project.runningCount}/${project.containerCount}`
 }
 
 function firstRouteHostname(project: ComposeProject) {
@@ -82,7 +83,11 @@ function SortHeader({
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       {label}
-      <span className="sort-indicator">{active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
+      {active && (
+        <span className="sort-indicator">
+          <Icon name={dir === 'asc' ? 'arrowUp' : 'arrowDown'} size={12} />
+        </span>
+      )}
     </th>
   )
 }
@@ -107,19 +112,20 @@ function ProjectRow({ project, onRefresh }: { project: ComposeProject; onRefresh
     }
   }
 
-  const label = statusLabel(project)
+  const state =
+    project.containerCount === 0 ? 'is-idle' : project.running ? 'is-up' : 'is-down'
 
   return (
     <tr>
       <td className="mono">{project.project}</td>
-      <td className="mono" title={project.composeFile}>
+      <td className="mono cell-muted" title={project.composeFile}>
         {shortComposePath(project.composeFile)}
       </td>
       <td>
         {project.hostPorts.length > 0 ? (
           <span className="mono">{project.hostPorts.join(', ')}</span>
         ) : (
-          '—'
+          <span className="cell-muted">—</span>
         )}
       </td>
       <td>
@@ -132,27 +138,25 @@ function ProjectRow({ project, onRefresh }: { project: ComposeProject; onRefresh
             ))}
           </div>
         ) : (
-          <span className="badge unknown">No tunnel route</span>
+          <span className="status is-idle">No tunnel route</span>
         )}
       </td>
       <td>
-        <span
-          className={`badge ${project.containerCount === 0 ? 'unknown' : project.running ? 'running' : 'stopped'
-            }`}
-        >
-          {label}
+        <span className={`status ${state}`}>
+          <span className="status-dot" />
+          {statusLabel(project)}
         </span>
       </td>
       <td>
         <div className="actions actions-inline">
-          <button disabled={!!busy} onClick={() => runAction('start')}>
-            {busy === 'start' ? '…' : 'Start'}
+          <button className="secondary sm" disabled={!!busy} onClick={() => runAction('start')}>
+            {busy === 'start' ? 'Starting' : 'Start'}
           </button>
-          <button className="secondary" disabled={!!busy} onClick={() => runAction('restart')}>
-            {busy === 'restart' ? '…' : 'Restart'}
+          <button className="secondary sm" disabled={!!busy} onClick={() => runAction('restart')}>
+            {busy === 'restart' ? 'Restarting' : 'Restart'}
           </button>
-          <button className="danger" disabled={!!busy} onClick={() => runAction('stop')}>
-            {busy === 'stop' ? '…' : 'Stop'}
+          <button className="danger sm" disabled={!!busy} onClick={() => runAction('stop')}>
+            {busy === 'stop' ? 'Stopping' : 'Stop'}
           </button>
         </div>
       </td>
@@ -200,24 +204,29 @@ export default function Services() {
   )
 
   const withRoutes = projects.filter((p) => p.matchedRoutes.length > 0).length
+  const running = projects.filter((p) => p.running).length
 
   return (
     <>
       <div className="page-header">
-        <h2>Docker Compose Services</h2>
-        <div className="actions">
+        <div>
+          <h2>Services</h2>
+          <p className="page-sub">
+            Compose files found under <span className="mono">/home/&lt;user&gt;/</span>, matched to tunnel
+            routes by published port
+          </p>
         </div>
       </div>
 
-      <p style={{ color: 'var(--muted)', marginTop: 0 }}>
-        Scans subfolders under <span className="mono">/home/&lt;user&gt;/</span> for compose files and
-        matches published ports to Cloudflare tunnel routes.
-      </p>
-
-      {error && <div className="error">{error}</div>}
+      {error && (
+        <div className="error">
+          <Icon name="alert" />
+          {error}
+        </div>
+      )}
 
       {!loading && (
-        <div className="card-grid">
+        <div className="card-grid cols-3">
           <div className="card">
             <div className="stat-label">Compose projects</div>
             <div className="stat-value">{projects.length}</div>
@@ -228,17 +237,17 @@ export default function Services() {
           </div>
           <div className="card">
             <div className="stat-label">Running</div>
-            <div className="stat-value">{projects.filter((p) => p.running).length}</div>
+            <div className="stat-value">{running}</div>
           </div>
         </div>
       )}
 
-      <div className="card table-wrap" style={{ padding: 0 }}>
+      <div className="card card-flush table-wrap">
         {loading ? (
-          <p style={{ color: 'var(--muted)', margin: '1rem 1.25rem' }}>Loading compose projects…</p>
+          <p className="empty-row">Loading compose projects</p>
         ) : projects.length === 0 ? (
-          <p style={{ color: 'var(--muted)', margin: '1rem 1.25rem' }}>
-            No docker-compose files found under configured home directories.
+          <p className="empty-row">
+            No docker-compose files found under the configured home directories
           </p>
         ) : (
           <table>

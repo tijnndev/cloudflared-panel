@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, BrowseResponse, FileEntry } from '../api'
+import { Icon } from '../components/Icons'
 
 type SortKey = 'name' | 'type' | 'size' | 'modifiedAt' | 'createdAt'
 type SortDir = 'asc' | 'desc'
@@ -70,7 +71,11 @@ function SortHeader({
       aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
       {label}
-      <span className="sort-indicator">{active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
+      {active && (
+        <span className="sort-indicator">
+          <Icon name={dir === 'asc' ? 'arrowUp' : 'arrowDown'} size={12} />
+        </span>
+      )}
     </th>
   )
 }
@@ -131,56 +136,73 @@ export default function Browser() {
   return (
     <>
       <div className="page-header">
-        <h2>Home Browser</h2>
+        <div>
+          <h2>Home browser</h2>
+          <p className="page-sub">Browse the configured home directories and find compose projects</p>
+        </div>
       </div>
 
-      {error && <div className="error">{error}</div>}
+      {error && (
+        <div className="error">
+          <Icon name="alert" />
+          {error}
+        </div>
+      )}
 
       <div className="card">
-        <label htmlFor="user">Home user</label>
-        <select
-          id="user"
-          value={selected}
-          onChange={(e) => {
-            setBrowse(null)
-            setSelected(e.target.value)
-          }}
-        >
-          {users.map((u) => (
-            <option key={u.username} value={u.username}>
-              {u.username} ({u.exists ? u.path : 'not found'})
-            </option>
-          ))}
-        </select>
+        <div className="form-row" style={{ marginBottom: 0 }}>
+          <div>
+            <label htmlFor="user">Home user</label>
+            <select
+              id="user"
+              value={selected}
+              onChange={(e) => {
+                setBrowse(null)
+                setSelected(e.target.value)
+              }}
+            >
+              {users.map((u) => (
+                <option key={u.username} value={u.username}>
+                  {u.username} ({u.exists ? u.path : 'not found'})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
       {browse && (
         <>
           <div className="breadcrumb">
-            <span onClick={() => loadBrowse(selected)}>/home/{browse.username}</span>
+            <button className="crumb" onClick={() => loadBrowse(selected)}>
+              /home/{browse.username}
+            </button>
             {browse.path !== `/home/${browse.username}` && (
               <>
-                {' / '}
-                <span className="mono">{browse.path.replace(`/home/${browse.username}/`, '')}</span>
+                <Icon name="chevronRight" size={14} />
+                <span>{browse.path.replace(`/home/${browse.username}/`, '')}</span>
               </>
             )}
             {browse.parent && (
-              <button className="secondary" style={{ marginLeft: 'auto' }} onClick={() => navigateTo(browse.parent)}>
-                ↑ Up
+              <button className="secondary sm" onClick={() => navigateTo(browse.parent)}>
+                <Icon name="arrowUp" size={14} />
+                Up
               </button>
             )}
           </div>
 
           {composeFiles.length > 0 && (
             <div className="card">
-              <div className="stat-label">Docker Compose in this directory</div>
+              <h3 className="section-title">Compose files in this directory</h3>
               {composeFiles.map((f) => (
-                <div key={f} className="mono">{f}</div>
+                <div key={f} className="mono">
+                  {f}
+                </div>
               ))}
             </div>
           )}
 
-          <div className="card table-wrap" style={{ padding: 0 }}>
+          <div className="card card-flush table-wrap">
             <table>
               <thead>
                 <tr>
@@ -194,7 +216,9 @@ export default function Browser() {
               <tbody>
                 {sortedEntries.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ color: 'var(--muted)' }}>This directory is empty.</td>
+                    <td colSpan={5} className="empty-row">
+                      This directory is empty
+                    </td>
                   </tr>
                 ) : (
                   sortedEntries.map((entry) => (
@@ -205,13 +229,14 @@ export default function Browser() {
                     >
                       <td>
                         <span className="file-name">
-                          {entry.isDir ? '📁' : '📄'} {entry.name}
+                          <Icon name={entry.isDir ? 'folder' : 'file'} />
+                          {entry.name}
                         </span>
                       </td>
-                      <td>{entry.type}</td>
+                      <td className="cell-muted">{entry.type}</td>
                       <td className="mono">{formatSize(entry.size, entry.isDir)}</td>
-                      <td className="mono">{formatDate(entry.modifiedAt)}</td>
-                      <td className="mono">{formatDate(entry.createdAt)}</td>
+                      <td className="mono cell-muted">{formatDate(entry.modifiedAt)}</td>
+                      <td className="mono cell-muted">{formatDate(entry.createdAt)}</td>
                     </tr>
                   ))
                 )}
@@ -220,12 +245,13 @@ export default function Browser() {
           </div>
 
           <div className="card">
-            <div className="stat-label">Quick add route from this folder</div>
-            <p style={{ color: 'var(--muted)', marginTop: 0 }}>
-              Open Add Route to register a hostname and port. Compose projects under this path are scanned automatically on the Add Route page.
+            <h3 className="section-title">Quick add route from this folder</h3>
+            <p className="page-sub" style={{ marginBottom: 16 }}>
+              Compose projects under this path are scanned automatically on the Add route page
             </p>
-            <Link to="/add" className="btn" style={{ display: 'inline-block' }}>
-              Go to Add Route
+            <Link to="/add" className="btn secondary">
+              <Icon name="plus" />
+              Go to Add route
             </Link>
           </div>
         </>

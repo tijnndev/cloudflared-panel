@@ -2,7 +2,7 @@ export function DashboardSkeleton() {
   return (
     <>
       <div className="card-grid">
-        {Array.from({ length: 4 }).map((_, i) => (
+        {[1, 2, 3, 4].map((i) => (
           <div className="card" key={i}>
             <div className="skeleton skeleton-label" />
             <div className="skeleton skeleton-stat" />
@@ -10,34 +10,49 @@ export function DashboardSkeleton() {
         ))}
       </div>
 
-      <div className="card">
-        <div className="skeleton skeleton-label" />
-        <div className="skeleton skeleton-line" />
-        <div className="skeleton skeleton-line short" />
-      </div>
-
-      <div className="card table-wrap" style={{ padding: 0 }}>
+      <div className="card card-flush table-wrap">
         <table>
           <thead>
             <tr>
-              {['Hostname', 'Service', 'Status', 'Docker', 'Compose', 'Actions'].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
+              <th>Hostname</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Docker</th>
+              <th>Compose</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {Array.from({ length: 8 }).map((_, i) => (
+            {[1, 2, 3, 4, 5].map((i) => (
               <tr key={i}>
-                <td><div className="skeleton skeleton-cell wide" /></td>
-                <td><div className="skeleton skeleton-cell wide" /></td>
-                <td><div className="skeleton skeleton-badge" /></td>
-                <td><div className="skeleton skeleton-cell" /></td>
-                <td><div className="skeleton skeleton-cell" /></td>
-                <td><div className="skeleton skeleton-actions" /></td>
+                <td>
+                  <div className="skeleton skeleton-cell wide" />
+                </td>
+                <td>
+                  <div className="skeleton skeleton-cell" />
+                </td>
+                <td>
+                  <div className="skeleton skeleton-badge" />
+                </td>
+                <td>
+                  <div className="skeleton skeleton-cell" />
+                </td>
+                <td>
+                  <div className="skeleton skeleton-cell" />
+                </td>
+                <td>
+                  <div className="skeleton skeleton-actions" />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="card">
+        <div className="skeleton skeleton-line short" />
+        <div className="skeleton skeleton-line" />
+        <div className="skeleton skeleton-line short" />
       </div>
     </>
   )
