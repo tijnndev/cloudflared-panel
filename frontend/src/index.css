@@ -1,33 +1,34 @@
 /*
- * Cloudflared Panel — instrument panel for a single Cloudflare Tunnel.
- * Neutral graphite ramp, one amber accent, mono for every path and figure.
+ * Cloudflared Panel — a light operations console for a single Cloudflare Tunnel.
+ * Warm paper neutrals, one orange accent, IBM Plex Sans with Plex Mono for figures.
+ * The tunnel is drawn as a real path: hostname -> edge -> tunnel -> service.
  */
 
 :root {
-  /* Neutral ramp, tinted cool graphite */
-  --bg: #0d1013;
-  --surface: #14181d;
-  --surface-2: #1a1f26;
-  --surface-3: #222932;
-  --border: rgba(230, 233, 236, 0.08);
-  --border-strong: rgba(230, 233, 236, 0.14);
+  /* Warm paper ramp */
+  --bg: #f4f2ee;
+  --surface: #fbfaf7;
+  --surface-2: #efece6;
+  --surface-3: #e6e2da;
+  --border: rgba(38, 34, 28, 0.1);
+  --border-strong: rgba(38, 34, 28, 0.18);
 
   /* Three text roles */
-  --text: #e6e9ec;
-  --text-2: #a4adb6;
-  --text-3: #737c85;
+  --text: #211e19;
+  --text-2: #5c564c;
+  --text-3: #8b8478;
 
-  /* One accent: the router status LED */
-  --accent: #f48120;
-  --accent-hover: #ff9438;
-  --accent-ink: #1a1206;
-  --accent-soft: rgba(244, 129, 32, 0.12);
+  /* One accent: tunnel orange */
+  --accent: #c2570f;
+  --accent-hover: #a84a0c;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(194, 87, 15, 0.1);
 
   /* Semantic, toned down to sit inside the ramp */
-  --up: #5fbf8f;
-  --down: #e0645f;
-  --up-soft: rgba(95, 191, 143, 0.14);
-  --down-soft: rgba(224, 100, 95, 0.14);
+  --up: #2e7d4f;
+  --down: #b3382f;
+  --up-soft: rgba(46, 125, 79, 0.12);
+  --down-soft: rgba(179, 56, 47, 0.1);
 
   /* Radii: controls 8, cards 12, panels 14 */
   --r-control: 8px;
@@ -45,8 +46,8 @@
   --content-max: 1440px;
 
   --scrollbar-track: transparent;
-  --scrollbar-thumb: rgba(230, 233, 236, 0.14);
-  --scrollbar-thumb-hover: rgba(230, 233, 236, 0.24);
+  --scrollbar-thumb: rgba(38, 34, 28, 0.16);
+  --scrollbar-thumb-hover: rgba(38, 34, 28, 0.28);
 }
 
 /* Aliases so older inline styles keep resolving */
@@ -134,7 +135,6 @@ a:hover {
   font-family: var(--mono);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
 }
 
 .num {
@@ -230,7 +230,7 @@ a:hover {
 .nav-link.active {
   background: var(--surface-3);
   color: var(--text);
-  box-shadow: inset 0 1px 0 rgba(230, 233, 236, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .nav-link.active .icon {
@@ -564,7 +564,7 @@ th.sort-active {
   color: var(--text-2);
 }
 
-/* ------------------------------------------------------- route spine */
+/* ------------------------------------------------------- tunnel path */
 
 .spine {
   margin-bottom: 16px;
@@ -679,12 +679,12 @@ button.secondary:hover:not(:disabled),
 button.danger {
   background: transparent;
   color: var(--down);
-  border-color: rgba(224, 100, 95, 0.3);
+  border-color: rgba(179, 56, 47, 0.3);
 }
 
 button.danger:hover:not(:disabled) {
   background: var(--down-soft);
-  border-color: rgba(224, 100, 95, 0.5);
+  border-color: rgba(179, 56, 47, 0.5);
 }
 
 button.ghost {
@@ -757,7 +757,7 @@ input,
 select,
 textarea {
   width: 100%;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-control);
   color: var(--text);
@@ -771,7 +771,7 @@ textarea {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: rgba(230, 233, 236, 0.22);
+  border-color: rgba(38, 34, 28, 0.3);
 }
 
 input:focus,
@@ -779,7 +779,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--accent);
-  background: var(--surface-3);
+  background: var(--surface);
 }
 
 input::placeholder,
@@ -796,7 +796,7 @@ input[type='checkbox'] {
 
 select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737c85' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b8478' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 32px;
@@ -851,13 +851,13 @@ textarea {
 .error {
   color: var(--down);
   background: var(--down-soft);
-  border: 1px solid rgba(224, 100, 95, 0.25);
+  border: 1px solid rgba(179, 56, 47, 0.25);
 }
 
 .success {
   color: var(--up);
   background: var(--up-soft);
-  border: 1px solid rgba(95, 191, 143, 0.25);
+  border: 1px solid rgba(46, 125, 79, 0.25);
 }
 
 .error .icon,
@@ -929,7 +929,7 @@ pre.output {
   color: var(--text-2);
   white-space: pre-wrap;
   margin: 0;
-  background: var(--bg);
+  background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-control);
   padding: 16px;
