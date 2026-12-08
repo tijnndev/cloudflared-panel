@@ -226,16 +226,16 @@ export default function Services() {
       )}
 
       {!loading && (
-        <div className="card-grid cols-3">
-          <div className="card">
+        <div className="strip cols-3">
+          <div className="strip-cell">
             <div className="stat-label">Compose projects</div>
             <div className="stat-value">{projects.length}</div>
           </div>
-          <div className="card">
+          <div className="strip-cell">
             <div className="stat-label">With tunnel routes</div>
             <div className="stat-value">{withRoutes}</div>
           </div>
-          <div className="card">
+          <div className="strip-cell">
             <div className="stat-label">Running</div>
             <div className="stat-value">{running}</div>
           </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, Overview, RouteStatus, TunnelDetails } from '../api'
 import { DashboardSkeleton } from '../components/DashboardSkeleton'
+import { TunnelPath } from '../components/TunnelPath'
 import { Icon } from '../components/Icons'
 
 type SortKey = 'hostname' | 'service' | 'status' | 'docker' | 'compose'
@@ -293,12 +294,12 @@ export default function Dashboard() {
 
       {data && (
         <>
-          <div className={`card-grid${refreshing ? ' refreshing' : ''}`}>
-            <div className="card">
+          <div className={`strip${refreshing ? ' refreshing' : ''}`}>
+            <div className="strip-cell">
               <div className="stat-label">Tunnel</div>
               <div className="stat-value is-text">{data.tunnel || '—'}</div>
             </div>
-            <div className="card">
+            <div className="strip-cell">
               <div className="stat-label">cloudflared process</div>
               <div className="stat-value is-text">
                 <Status
@@ -307,11 +308,11 @@ export default function Dashboard() {
                 />
               </div>
             </div>
-            <div className="card">
+            <div className="strip-cell">
               <div className="stat-label">Routes</div>
               <div className="stat-value">{routes.length}</div>
             </div>
-            <div className="card">
+            <div className="strip-cell">
               <div className="stat-label">Services up</div>
               <div className="stat-value">{upCount}</div>
               <div className="stat-note">of {routes.length} routes</div>
@@ -319,90 +320,77 @@ export default function Dashboard() {
           </div>
 
           {routes.length > 0 && (
-            <div className="card spine">
-              <div className="card-head">
-                <h3 className="section-title">Ingress</h3>
-                <span className="stat-note" style={{ margin: 0 }}>
-                  {upCount} up · {routes.length - upCount} down
-                </span>
-              </div>
-              <div className="spine-rail">
-                {routes.map((route) => (
-                  <div
-                    key={route.hostname}
-                    className={`spine-node ${route.serviceUp ? 'is-up' : 'is-down'}`}
-                    title={`${route.hostname} → ${route.service}`}
-                  >
-                    <span className="spine-dot" />
-                    <span className="mono">{route.hostname}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <TunnelPath
+              routes={data.routes}
+              tunnel={data.tunnel}
+              running={data.cloudflaredRunning}
+            />
           )}
 
-          <div className="card card-flush table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <SortHeader label="Hostname" sortKey="hostname" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortHeader label="Service" sortKey="service" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortHeader label="Status" sortKey="status" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortHeader label="Docker" sortKey="docker" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
-                  <SortHeader label="Compose" sortKey="compose" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedRoutes.map((route, i) => (
-                  <RouteRow
-                    key={route.hostname || `catch-${i}`}
-                    route={route}
-                    onRefresh={() => load(true)}
-                    onNotice={(kind, text) => setNotice({ kind, text })}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <div className="split">
+            <div className="card card-flush table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <SortHeader label="Hostname" sortKey="hostname" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Service" sortKey="service" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Status" sortKey="status" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Docker" sortKey="docker" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
+                    <SortHeader label="Compose" sortKey="compose" activeKey={sortKey} dir={sortDir} onSort={handleSort} />
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedRoutes.map((route, i) => (
+                    <RouteRow
+                      key={route.hostname || `catch-${i}`}
+                      route={route}
+                      onRefresh={() => load(true)}
+                      onNotice={(kind, text) => setNotice({ kind, text })}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <div className="card">
-            <h3 className="section-title">Config</h3>
-            <dl className="kv">
-              <dt>Config file</dt>
-              <dd>{data.configPath}</dd>
-              {data.credentialsFile && (
-                <>
-                  <dt>Credentials</dt>
-                  <dd>{data.credentialsFile}</dd>
-                </>
-              )}
-              {data.originCert && (
-                <>
-                  <dt>Origin cert</dt>
-                  <dd>{data.originCert}</dd>
-                </>
-              )}
-              {catchAll && (
-                <>
-                  <dt>Catch-all</dt>
-                  <dd>{catchAll.service}</dd>
-                </>
-              )}
-            </dl>
-          </div>
+            <div className="split-side">
+              <div className="card">
+                <h3 className="section-title">Config</h3>
+                <dl className="kv">
+                  <dt>Config file</dt>
+                  <dd>{data.configPath}</dd>
+                  {data.credentialsFile && (
+                    <>
+                      <dt>Credentials</dt>
+                      <dd>{data.credentialsFile}</dd>
+                    </>
+                  )}
+                  {data.originCert && (
+                    <>
+                      <dt>Origin cert</dt>
+                      <dd>{data.originCert}</dd>
+                    </>
+                  )}
+                  {catchAll && (
+                    <>
+                      <dt>Catch-all</dt>
+                      <dd>{catchAll.service}</dd>
+                    </>
+                  )}
+                </dl>
+              </div>
 
-          <div className="card">
-            <h3 className="section-title">Tunnel info</h3>
-            {detailsLoading && !tunnelDetails?.tunnelInfo && (
-              <div className="skeleton skeleton-block" />
-            )}
-            {tunnelDetails?.tunnelInfo && <pre className="output">{tunnelDetails.tunnelInfo}</pre>}
-            {!detailsLoading && !tunnelDetails?.tunnelInfo && (
-              <p className="page-sub" style={{ margin: 0 }}>
-                Tunnel details unavailable
-              </p>
-            )}
+              <div className="card">
+                <h3 className="section-title">Tunnel info</h3>
+                {detailsLoading && !tunnelDetails?.tunnelInfo && (
+                  <div className="skeleton skeleton-block" />
+                )}
+                {tunnelDetails?.tunnelInfo && <pre className="output">{tunnelDetails.tunnelInfo}</pre>}
+                {!detailsLoading && !tunnelDetails?.tunnelInfo && (
+                  <p className="page-sub">Tunnel details unavailable</p>
+                )}
+              </div>
+            </div>
           </div>
         </>
       )}

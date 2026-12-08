@@ -152,8 +152,7 @@ export default function Browser() {
       <div className="card">
         <div className="form-row" style={{ marginBottom: 0 }}>
           <div>
-            <label htmlFor="user">Home user</label>
-            <select
+            <label htmlFor="user">Home user</label>            <select
               id="user"
               value={selected}
               onChange={(e) => {
@@ -194,11 +193,14 @@ export default function Browser() {
           {composeFiles.length > 0 && (
             <div className="card">
               <h3 className="section-title">Compose files in this directory</h3>
-              {composeFiles.map((f) => (
-                <div key={f} className="mono">
-                  {f}
-                </div>
-              ))}
+              <div className="file-list">
+                {composeFiles.map((f) => (
+                  <div key={f} className="file-item mono">
+                    <Icon name="file" />
+                    {f}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -246,7 +248,7 @@ export default function Browser() {
 
           <div className="card">
             <h3 className="section-title">Quick add route from this folder</h3>
-            <p className="page-sub" style={{ marginBottom: 16 }}>
+            <p className="page-sub">
               Compose projects under this path are scanned automatically on the Add route page
             </p>
             <Link to="/add" className="btn secondary">

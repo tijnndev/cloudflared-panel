@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
+import { useTunnel } from './tunnel'
 import { Icon, IconName } from './components/Icons'
 import Dashboard from './pages/Dashboard'
 import AddRoute from './pages/AddRoute'
@@ -16,19 +17,40 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/settings', label: 'Settings', icon: 'sliders' },
 ]
 
+function TunnelLamp() {
+  const { running, overview } = useTunnel()
+
+  if (running === null) {
+    return (
+      <div className="tunnel-lamp">
+        <span className="lamp-dot" />
+        <span className="lamp-label">cloudflared</span>
+        <span className="lamp-value">—</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`tunnel-lamp ${running ? 'is-up' : 'is-down'}`}>
+      <span className="lamp-dot" />
+      <span className="lamp-label">{overview?.tunnel || 'Tunnel'}</span>
+      <span className="lamp-value">{running ? 'Running' : 'Stopped'}</span>
+    </div>
+  )
+}
+
 function AppShell() {
   const { logout, authRequired } = useAuth()
 
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <header className="topbar">
         <div className="brand">
           <span className="brand-mark">
             <Icon name="tunnel" size={20} />
           </span>
           <h1>Cloudflared Panel</h1>
         </div>
-        <div className="subtitle">Tunnel and Docker manager</div>
         <nav>
           {NAV.map((item) => (
             <NavLink
@@ -42,15 +64,16 @@ function AppShell() {
             </NavLink>
           ))}
         </nav>
-        {authRequired && (
-          <div className="sidebar-foot">
+        <div className="topbar-right">
+          <TunnelLamp />
+          {authRequired && (
             <button className="secondary logout-btn" onClick={logout}>
               <Icon name="logout" />
               Sign out
             </button>
-          </div>
-        )}
-      </aside>
+          )}
+        </div>
+      </header>
       <main className="main">
         <Routes>
           <Route path="/" element={<Dashboard />} />
@@ -77,7 +100,7 @@ export default function App() {
             </span>
             <h1>Cloudflared Panel</h1>
           </div>
-          <p className="login-subtitle" style={{ margin: 0 }}>Loading</p>
+          <p className="login-subtitle">Loading</p>
         </div>
       </div>
     )
@@ -87,5 +110,9 @@ export default function App() {
     return <Login />
   }
 
-  return <AppShell />
+  return (
+    <TunnelProvider>
+      <AppShell />
+    </TunnelProvider>
+  )
 }
