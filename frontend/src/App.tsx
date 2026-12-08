@@ -1,6 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
-import { useTunnel } from './tunnel'
+import { TunnelProvider, useTunnel } from './tunnel'
 import { Icon, IconName } from './components/Icons'
 import Dashboard from './pages/Dashboard'
 import AddRoute from './pages/AddRoute'
